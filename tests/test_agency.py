@@ -157,13 +157,29 @@ def test_hf_filter_by_org_or_likes(cfg):
 
 
 def test_releases_skip_drafts(cfg):
-    sigs = watchers.gh_releases("vllm-project/vllm", json.loads((FX / "releases.json").read_text()), cfg)
-    assert len(sigs) == 2 and "pre-release" in sigs[1]["title"]
+    sigs = watchers.gh_releases("vllm-project/vllm", json.loads((FX / "releases.json").read_text()), "sai337/InferAtlas")
+    assert len(sigs) == 2 and "pre-release" in sigs[1]["title"] and sigs[0]["for_repo"] == "sai337/InferAtlas"
 
 
 def test_rss_and_atom_keyword_filter(cfg):
-    assert [s["url"] for s in watchers.feed("aws", (FX / "rss.xml").read_bytes(), cfg)] == ["https://example.com/a1"]
-    assert [s["url"] for s in watchers.feed("gcp", (FX / "atom.xml").read_bytes(), cfg)] == ["https://example.com/g1"]
+    cloud = cfg["watchers"]["feeds"]["cloud"]
+    assert [s["url"] for s in watchers.feed("aws", (FX / "rss.xml").read_bytes(), cloud)] == ["https://example.com/a1"]
+    assert [s["url"] for s in watchers.feed("gcp", (FX / "atom.xml").read_bytes(), cloud)] == ["https://example.com/g1"]
+
+
+def test_every_flagship_has_a_watcher(cfg):
+    watched = set(cfg["watchers"]["github_releases"]) | {g["for"] for g in cfg["watchers"]["feeds"].values()}
+    flagships = {p["repo"] for p in cfg["portfolio"] if p["tier"] == "flagship"}
+    assert flagships <= watched, f"flagships with nothing watching them: {flagships - watched}"
+
+
+def test_chrome_security_feed_routes_to_webvoy(cfg):
+    xml = b'''<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom">
+<entry><id>c1</id><title>Stable Channel Update for Desktop</title><link href="https://example.com/c1"/><summary>8 security fixes, 2 High</summary></entry>
+<entry><id>c2</id><title>Chrome for iOS Update</title><link href="https://example.com/c2"/><summary>UI tweaks</summary></entry></feed>'''
+    group = {"kind": "browser-news", **cfg["watchers"]["feeds"]["browser"]}
+    sigs = watchers.feed("chrome", xml, group)
+    assert [s["for_repo"] for s in sigs] == ["sai337/webvoy"] and sigs[0]["kind"] == "browser-news"
 
 
 def test_run_all_dedupes_and_reports_errors(cfg, tmp_path):
@@ -173,12 +189,19 @@ def test_run_all_dedupes_and_reports_errors(cfg, tmp_path):
         if "api.github.com" in url:
             if "kserve" in url:
                 raise TimeoutError("slow")
+            if "modelcontextprotocol/modelcontextprotocol/releases" in url:
+                return b"[]"
+            if "/tags" in url:
+                return b'[{"name": "2026-11-25"}]'
             return (FX / "releases.json").read_bytes()
         return (FX / "rss.xml").read_bytes()
     store = LocalStore(tmp_path)
     first = watchers.run_all(cfg, store, fetcher=fake)
     second = watchers.run_all(cfg, store, fetcher=fake)
     assert first["errors"] == 1 and first["new"] > 0
+    titles = [r["title"] for r in store.rows("signals")]
+    assert any("modelcontextprotocol/modelcontextprotocol released 2026-11-25" in t for t in titles), "tag fallback"
+    assert {r["for_repo"] for r in store.rows("signals")} >= {"sai337/InferAtlas", "sai337/webvoy", "sai337/promptvet"}
     assert second["new"] == 0, "a second pass must not create duplicate signals"
     assert store.rows("events")[-1]["type"] == "heartbeat"
 

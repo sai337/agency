@@ -10,7 +10,7 @@ Nine agents, each with one job and a hard scope. Work moves through an AI lifecy
 
 | Layer | What | Where | Cadence |
 |---|---|---|---|
-| Watchers | New models (Hugging Face), engine releases (vLLM, SGLang, TensorRT-LLM, Dynamo, llm-d, KServe, LMCache), cloud GPU news (AWS, GCP, Azure feeds) turned into deduplicated signals. No LLM, no repo writes. | GitHub Actions | every 5 min |
+| Watchers | **InferAtlas:** new models (Hugging Face), engine releases (vLLM, SGLang, TensorRT-LLM, Dynamo, llm-d, KServe, LMCache), cloud GPU news (AWS, GCP, Azure). **Webvoy:** Chromium security releases, Playwright, the MCP spec and SDK, and peer browser agents (browser-use, Stagehand, BrowserOS). **PromptVet:** the prompts.chat library. All become deduplicated signals. No LLM, no repo writes. | GitHub Actions | every 5 min |
 | Shift | Scout triages signals, Dispatcher picks one story (WIP 1), then Planner, Builder, Judge, Release, Keeper, Scribe and Coach each run as separate subagents with their own scope. | Claude scheduled task ([prompts/shift.md](prompts/shift.md)) | hourly |
 | Store | stories, events (handoffs), evals, signals, lessons. RLS: reads only for GitHub user sai337. | Supabase | live |
 | Floor | Live dashboard: agents, relay of handoffs, AILC board, eval gate, signals. Sign in as sai337. | Vercel: [agency-floor](https://agency-floor-sai-s-projects337.vercel.app) | realtime |

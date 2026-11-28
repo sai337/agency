@@ -107,13 +107,20 @@ watchers:
     min_likes: 25
     orgs_watch: [meta-llama, mistralai, Qwen, google, nvidia, deepseek-ai, microsoft, ibm-granite, openai, allenai, moonshotai, zai-org]
     for: sai337/InferAtlas
-  github_releases:
-    for: sai337/InferAtlas
-    repos: [vllm-project/vllm, sgl-project/sglang, NVIDIA/TensorRT-LLM, ai-dynamo/dynamo, llm-d/llm-d, kserve/kserve, LMCache/LMCache]
+  github_releases:          # per portfolio repo: the upstream projects whose releases should become signals
+    sai337/InferAtlas: [vllm-project/vllm, sgl-project/sglang, NVIDIA/TensorRT-LLM, ai-dynamo/dynamo, llm-d/llm-d, kserve/kserve, LMCache/LMCache]
+    sai337/webvoy: [microsoft/playwright, microsoft/playwright-python, modelcontextprotocol/modelcontextprotocol, modelcontextprotocol/python-sdk, browser-use/browser-use, browserbase/stagehand, browseros-ai/BrowserOS]
+    sai337/promptvet: [f/prompts.chat]
   feeds:
-    for: sai337/InferAtlas
-    keywords: [gpu, h100, h200, b200, b300, gb200, gb300, mi300, mi325, mi355, rtx pro, l40s, l4, trainium, inferentia, tpu, inference, accelerator]
-    urls:
-      aws: "https://aws.amazon.com/about-aws/whats-new/recent/feed/"
-      gcp: "https://cloud.google.com/feeds/compute-release-notes.xml"
-      azure: "https://www.microsoft.com/releasecommunications/api/v2/azure/rss"
+    cloud:
+      for: sai337/InferAtlas
+      keywords: [gpu, h100, h200, b200, b300, gb200, gb300, mi300, mi325, mi355, rtx pro, l40s, l4, trainium, inferentia, tpu, inference, accelerator]
+      urls:
+        aws: "https://aws.amazon.com/about-aws/whats-new/recent/feed/"
+        gcp: "https://cloud.google.com/feeds/compute-release-notes.xml"
+        azure: "https://www.microsoft.com/releasecommunications/api/v2/azure/rss"
+    browser:                 # Chromium security fixes reach Webvoy through Playwright's bundled browser
+      for: sai337/webvoy
+      keywords: ["stable channel update for desktop", "security fix", "critical", "zero-day", "in the wild"]
+      urls:
+        chrome: "https://chromereleases.googleblog.com/feeds/posts/default"

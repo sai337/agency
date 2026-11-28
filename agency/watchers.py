@@ -46,21 +46,22 @@ def hf_models(payload: list[dict], cfg: dict) -> list[dict]:
     return out
 
 
-def gh_releases(repo: str, payload: list[dict], cfg: dict) -> list[dict]:
+def gh_releases(repo: str, payload: list[dict], for_repo: str) -> list[dict]:
+    """GitHub releases, or tags (name only) for projects that tag without publishing releases."""
     out = []
     for r in payload[:5]:
         if r.get("draft"):
             continue
-        tag = r.get("tag_name", "")
+        tag = r.get("tag_name") or r.get("name", "")
         out.append(_sig(f"github:{repo}", tag, f"{repo} released {tag}" + (" (pre-release)" if r.get("prerelease") else ""),
-                        r.get("html_url", f"https://github.com/{repo}/releases"), "engine-release",
-                        cfg["watchers"]["github_releases"]["for"], {"published": r.get("published_at")}))
+                        r.get("html_url", f"https://github.com/{repo}/releases/tag/{tag}"), "upstream-release",
+                        for_repo, {"published": r.get("published_at")}))
     return out
 
 
-def feed(name: str, xml_bytes: bytes, cfg: dict) -> list[dict]:
-    """RSS 2.0 or Atom. Keeps only items whose title/summary hits a GPU/inference keyword."""
-    kws = cfg["watchers"]["feeds"]["keywords"]
+def feed(name: str, xml_bytes: bytes, group: dict) -> list[dict]:
+    """RSS 2.0 or Atom. Keeps only items whose title/summary hits one of the group's keywords."""
+    kws = group["keywords"]
     root = ET.fromstring(xml_bytes)
     ns = {"a": "http://www.w3.org/2005/Atom"}
     items = []
@@ -77,7 +78,7 @@ def feed(name: str, xml_bytes: bytes, cfg: dict) -> list[dict]:
         hits = [k for k in kws if k in text]
         if hits:
             out.append(_sig(f"feed:{name}", iid or link or title, f"[{name}] {title.strip()}", link,
-                            "cloud-infra", cfg["watchers"]["feeds"]["for"], {"keywords": hits}))
+                            group.get("kind", "news"), group["for"], {"keywords": hits}))
     return out
 
 
@@ -86,11 +87,18 @@ def run_all(cfg: dict, store, fetcher=fetch) -> dict:
     token = os.environ.get("GITHUB_TOKEN")
     found, errors = [], []
     jobs = [("huggingface", lambda: hf_models(json.loads(fetcher(cfg["watchers"]["hf_models"]["url"])), cfg))]
-    for repo in cfg["watchers"]["github_releases"]["repos"]:
-        jobs.append((f"github:{repo}", lambda repo=repo: gh_releases(
-            repo, json.loads(fetcher(f"https://api.github.com/repos/{repo}/releases?per_page=5", token)), cfg)))
-    for name, url in cfg["watchers"]["feeds"]["urls"].items():
-        jobs.append((f"feed:{name}", lambda name=name, url=url: feed(name, fetcher(url), cfg)))
+    def releases(up, for_repo):
+        data = json.loads(fetcher(f"https://api.github.com/repos/{up}/releases?per_page=5", token))
+        if not data:  # some projects only push tags
+            data = [{"name": t["name"]} for t in json.loads(fetcher(f"https://api.github.com/repos/{up}/tags?per_page=3", token))]
+        return gh_releases(up, data, for_repo)
+    for for_repo, ups in cfg["watchers"]["github_releases"].items():
+        for up in ups:
+            jobs.append((f"github:{up}", lambda up=up, for_repo=for_repo: releases(up, for_repo)))
+    for gname, group in cfg["watchers"]["feeds"].items():
+        group = {"kind": "cloud-infra" if gname == "cloud" else f"{gname}-news", **group}
+        for name, url in group["urls"].items():
+            jobs.append((f"feed:{name}", lambda name=name, url=url, group=group: feed(name, fetcher(url), group)))
     for source, job in jobs:
         try:
             found += job()

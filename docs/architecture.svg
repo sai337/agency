@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" font-family="Helvetica, Arial, sans-serif">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5a677b"/></marker></defs>
+  <rect width="1200" height="520" rx="16" fill="#f4f6fa"/>
+  <text x="30" y="40" font-size="22" font-weight="700" fill="#0f1b2d">agency: watchers notice, one shift acts, every handoff is recorded</text>
+  <g font-size="13" fill="#0f1b2d">
+    <!-- sources -->
+    <rect x="30" y="80" width="190" height="220" rx="12" fill="#fff" stroke="#dbe1ea"/>
+    <text x="45" y="105" font-weight="700">Outside world</text>
+    <text x="45" y="135">Hugging Face new models</text><text x="45" y="160">vLLM, SGLang, TRT-LLM,</text><text x="45" y="178">Dynamo, llm-d, KServe</text><text x="45" y="203">AWS, GCP, Azure feeds</text><text x="45" y="228">GitHub issues and CI</text><text x="45" y="253">Your stories</text>
+    <!-- watchers -->
+    <rect x="260" y="80" width="190" height="100" rx="12" fill="#fff" stroke="#1240e0" stroke-width="2"/>
+    <text x="275" y="105" font-weight="700">Watchers</text><text x="275" y="130">GitHub Actions, every 5 min</text><text x="275" y="152">no LLM, dedupe by key</text>
+    <!-- store -->
+    <rect x="490" y="80" width="200" height="220" rx="12" fill="#fff" stroke="#1b7a4a" stroke-width="2"/>
+    <text x="505" y="105" font-weight="700">Supabase store</text><text x="505" y="132">signals</text><text x="505" y="155">stories</text><text x="505" y="178">events (handoffs)</text><text x="505" y="201">evals</text><text x="505" y="224">lessons</text><text x="505" y="255" fill="#5a677b">RLS: read = sai337 only</text>
+    <!-- shift -->
+    <rect x="730" y="60" width="440" height="270" rx="12" fill="#fff" stroke="#d4561c" stroke-width="2"/>
+    <text x="745" y="85" font-weight="700">Hourly shift (Claude scheduled task), WIP 1</text>
+    <g font-size="12">
+      <rect x="745" y="100" width="95" height="34" rx="8" fill="#e7ecfd"/><text x="756" y="122">Scout</text>
+      <rect x="850" y="100" width="95" height="34" rx="8" fill="#e7ecfd"/><text x="861" y="122">Dispatcher</text>
+      <rect x="745" y="150" width="95" height="34" rx="8" fill="#efe7fb"/><text x="756" y="172">Planner</text>
+      <rect x="850" y="150" width="95" height="34" rx="8" fill="#fbe9e0"/><text x="861" y="172">Builder</text>
+      <rect x="955" y="150" width="95" height="34" rx="8" fill="#fbe4e2"/><text x="966" y="172">Judge</text>
+      <rect x="1060" y="150" width="95" height="34" rx="8" fill="#e2f4e9"/><text x="1071" y="172">Release</text>
+      <rect x="1060" y="200" width="95" height="34" rx="8" fill="#eef2d9"/><text x="1071" y="222">Keeper</text>
+      <rect x="955" y="200" width="95" height="34" rx="8" fill="#f7e3ee"/><text x="966" y="222">Scribe</text>
+      <rect x="850" y="200" width="95" height="34" rx="8" fill="#fdf0d9"/><text x="861" y="222">Coach</text>
+      <path d="M840 167h8M945 167h8M1050 167h8M1107 184v14M1060 217h-8M955 217h-8" stroke="#5a677b" marker-end="url(#a)"/>
+      <path d="M1002 184 C1002 250 900 250 897 236" stroke="#b3261e" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+      <text x="900" y="270" fill="#b3261e">fail: lesson, rework (2 max), then you</text>
+      <text x="745" y="300" fill="#5a677b">each role = its own subagent, scope and playbook</text>
+    </g>
+  </g>
+  <!-- arrows -->
+  <path d="M220 130h38M450 130h38M690 150h38M728 240h-36" stroke="#5a677b" stroke-width="2" marker-end="url(#a)"/>
+  <!-- bottom row -->
+  <g font-size="13" fill="#0f1b2d">
+    <rect x="30" y="360" width="350" height="130" rx="12" fill="#fff" stroke="#dbe1ea"/>
+    <text x="45" y="385" font-weight="700">Portfolio repos (PRs only)</text>
+    <text x="45" y="410">InferAtlas, Webvoy, PromptVet (flagship)</text><text x="45" y="432">EvalQuest, Signal Desk (light)</text><text x="45" y="454">4 reference labs (monthly)</text>
+    <rect x="420" y="360" width="350" height="130" rx="12" fill="#fff" stroke="#b3261e" stroke-width="2"/>
+    <text x="435" y="385" font-weight="700">Guards</text>
+    <text x="435" y="410">scope-guard on every PR (paths by role)</text><text x="435" y="432">commit-check: sai337 only, no AI trailers</text><text x="435" y="454">branch protection, CODEOWNERS, kill switch</text><text x="435" y="476">human approval list (public, spend, delete)</text>
+    <rect x="810" y="360" width="360" height="130" rx="12" fill="#fff" stroke="#1240e0" stroke-width="2"/>
+    <text x="825" y="385" font-weight="700">Agency floor (Vercel, realtime)</text>
+    <text x="825" y="410">agents and who holds the baton</text><text x="825" y="432">relay of handoffs, AILC board</text><text x="825" y="454">eval gate scores, signals</text><text x="825" y="476">read-only, sign in as sai337</text>
+  </g>
+  <path d="M950 330 L380 420M600 300 L990 358" stroke="#5a677b" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#a)"/>
+</svg>

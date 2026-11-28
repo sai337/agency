@@ -1,0 +1,5 @@
+.agency/
+__pycache__/
+*.egg-info/
+.agency-src/
+.venv/

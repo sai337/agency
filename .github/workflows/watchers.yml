@@ -1,0 +1,29 @@
+# Deterministic watchers: no LLM, no repo writes. Every 5 minutes (GitHub may delay scheduled runs under load).
+# Keep this repo public: public repos get standard runners free; a 5-minute cron on a private repo
+# uses about 8,600 billed minutes a month.
+name: watchers
+on:
+  schedule: [{cron: "*/5 * * * *"}]
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: watchers, cancel-in-progress: false}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Kill switch
+        id: pause
+        run: if [ -f control/PAUSE ]; then echo "on=1" >> $GITHUB_OUTPUT; echo "agency paused"; fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.pause.outputs.on != '1'
+        with: {python-version: "3.12", cache: pip}
+      - if: steps.pause.outputs.on != '1'
+        run: pip install -e .
+      - if: steps.pause.outputs.on != '1'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: agency watch

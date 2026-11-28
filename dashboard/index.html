@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agency floor</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an operations floor for a small agent team; calm, exact, alive.
+   IDEA: a relay race: every story is a baton passed lane to lane, and you watch the pass happen.
+   PICTURE: the relay timeline, one lane per agent, arrows for handoffs, the live baton pulsing.
+   COLOUR and TYPE: white ground, ink, one cobalt lead, one coloured badge per agent; Plex family.
+   LAYOUT: header strip, agent cards, relay, AILC board, evals and signals side by side. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0b1220);--surface:light-dark(#fff,#121b2d);--ink:light-dark(#0f1b2d,#e7edf7);--muted:light-dark(#5a677b,#97a5ba);--line:light-dark(#dbe1ea,#24324a);--soft:light-dark(#eef2f8,#172238);--accent:light-dark(#1240e0,#7ea2ff);
+--good:light-dark(#1b7a4a,#5fd39a);--good-bg:light-dark(#e2f4e9,#11301e);--warn:light-dark(#a35f00,#f1b55c);--warn-bg:light-dark(#fdf0d9,#38290f);--bad:light-dark(#b3261e,#ff8a80);--bad-bg:light-dark(#fbe4e2,#3a1614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans Condensed",sans-serif;margin:0;line-height:1.1}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding:22px 0 12px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(28px,4.5vw,42px)}
+.lede{color:var(--muted);margin:6px 0 0;max-width:640px}
+.mode{font:600 13px "IBM Plex Mono";padding:8px 12px;border-radius:99px;display:inline-flex;gap:8px;align-items:center}
+.mode i{width:9px;height:9px;border-radius:50%;background:currentColor;animation:pulse 1.6s infinite}
+.live{background:var(--good-bg);color:var(--good)}.demo{background:var(--warn-bg);color:var(--warn)}.paused{background:var(--bad-bg);color:var(--bad)}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.mode i,.baton{animation:none}}
+.bar-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:600 14px "IBM Plex Sans";min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+.note{background:var(--warn-bg);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14px;margin:4px 0 8px}
+section{padding:16px 0 4px}
+h2{font-size:21px;margin-bottom:10px}.sub{color:var(--muted);font-size:13.5px;margin:-6px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.agents{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.ag{display:flex;flex-direction:column;gap:6px;transition:box-shadow .3s}
+.ag.flash{box-shadow:0 0 0 3px var(--accent)}
+.ag .top{display:flex;gap:10px;align-items:center}
+.ag h3{font-size:17px}.ag .role{font-size:12px;color:var(--muted)}
+.ag .now{font-size:13px;min-height:38px}
+.ag .meta{display:flex;justify-content:space-between;font:500 12px "IBM Plex Mono";color:var(--muted)}
+.chip{font:600 11px "IBM Plex Mono";padding:4px 7px;border-radius:6px;white-space:nowrap}
+.working{background:var(--good-bg);color:var(--good)}.waiting{background:var(--warn-bg);color:var(--warn)}.idle{background:var(--soft);color:var(--muted)}.human{background:var(--bad-bg);color:var(--bad)}
+.relay{position:relative;height:420px}.relay svg{position:absolute;inset:0;width:100%;height:100%}
+.relay text{font-family:"IBM Plex Sans";font-size:12px}
+.baton{animation:pulse 1.2s infinite}
+.info{font-size:13px;color:var(--muted);margin-top:6px;min-height:20px}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);gap:8px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--soft);border-radius:10px;padding:8px;min-height:120px}
+.col h3{font:600 12px "IBM Plex Mono";color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.st{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:7px 8px;margin-bottom:6px;font-size:12.5px}
+.st b{display:block;font-size:13px}.st .r{color:var(--muted);font:500 11px "IBM Plex Mono"}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 11px "IBM Plex Mono";color:var(--muted)}
+td.n{text-align:right;font-family:"IBM Plex Mono";white-space:nowrap}
+.meter{height:7px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:4px}.meter i{display:block;height:100%}
+.sig{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sig:last-child{border:0}.sig .src{font:600 11px "IBM Plex Mono";color:var(--accent);white-space:nowrap;min-width:92px}
+.sig a{color:inherit}
+.scroll{max-height:360px;overflow:auto}
+footer{color:var(--muted);font-size:13px;padding:20px 0 40px}
+code{font-family:"IBM Plex Mono";font-size:.9em;overflow-wrap:anywhere}
+@media(max-width:600px){.relay{height:380px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Agency floor</h1><p class="lede">Nine agents, one story at a time, every handoff on the record. Each story moves inception, construction, evaluation, release, operate, learn.</p></div>
+  <div class="bar-top"><span id="mode" class="mode demo"><i></i>DEMO</span><button class="btn" id="signin" hidden>Sign in with GitHub</button></div>
+</header>
+<div id="note" class="note">Sample data, moving on a timer so you can see how the floor behaves. Add your Supabase URL and anon key in <code>config.js</code> and sign in as sai337 to see the real agents.</div>
+
+<section><h2>Agents</h2><p class="sub">Who holds the baton now, what they are doing, and how often their work passes the eval gate the first time.</p><div class="agents" id="agents"></div></section>
+
+<section><h2>Relay</h2><p class="sub">One lane per agent. Arrows are handoffs, dots are progress, red is rework or escalation. Tap a mark to read it.</p>
+<div class="card"><div class="relay" id="relay"><svg id="rsvg" role="img" aria-label="Handoff timeline"></svg></div><div class="info" id="rinfo">Latest handoffs appear on the right.</div></div></section>
+
+<section><h2>AILC board</h2><div class="board" id="board"></div></section>
+
+<section class="two">
+  <div><h2>Eval gate</h2><p class="sub">Judge scores every story 0 to 10. Below 8, or a failed must-pass check, sends it back with a Coach lesson.</p><div class="card scroll"><table><thead><tr><th>Story</th><th>Try</th><th>Score</th><th>Result</th></tr></thead><tbody id="evals"></tbody></table></div></div>
+  <div><h2>Signals</h2><p class="sub">From the 5-minute watchers: new models, engine releases, cloud GPU news. Scout turns the relevant ones into stories.</p><div class="card scroll" id="signals"></div></div>
+</section>
+<footer>Pause everything: commit an empty <code>control/PAUSE</code> file to the agency repo. Agents and watchers check it before any work. Read-only page: nothing here can change the agents.</footer>
+</div>
+
+<script src="config.js" onerror="window.AGENCY={}"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const AG=[["dispatch","Dispatcher","DI","#1240e0","c"],["scout","Scout","SC","#0f8a8a","h"],["planner","Planner","PL","#7a4fd6","d"],["builder","Builder","BU","#d4561c","s"],["judge","Judge","JU","#b3261e","h"],["release","Release","RE","#1b7a4a","d"],["keeper","Keeper","KE","#6b7a12","s"],["scribe","Scribe","SR","#b0367a","c"],["coach","Coach","CO","#a35f00","h"]];
+const STAGES=["backlog","inception","construction","evaluation","release","operate","learn","done","needs-human"];
+const OWN={inception:"planner",construction:"builder",evaluation:"judge",release:"release",operate:"keeper",learn:"coach"};
+const color=Object.fromEntries(AG.map(a=>[a[0],a[3]]));color.human="#b3261e";color.watchers="#5a677b";color.done="#1b7a4a";
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ago=t=>{const s=(Date.now()-new Date(t))/1000;return s<60?Math.max(1,s|0)+"s":s<3600?(s/60|0)+"m":s<86400?(s/3600|0)+"h":(s/86400|0)+"d"};
+function badge(id,size=34){const a=AG.find(x=>x[0]==id);if(!a)return"";const [k,,m,c,sh]=a,h=size/2;
+ const shape=sh=="c"?`<circle cx="${h}" cy="${h}" r="${h-1}"/>`:sh=="d"?`<path d="M${h} 1L${size-1} ${h}L${h} ${size-1}L1 ${h}Z"/>`:sh=="h"?`<path d="M${h} 1L${size-2} ${size*.27}V${size*.73}L${h} ${size-1}L2 ${size*.73}V${size*.27}Z"/>`:`<rect x="1" y="1" width="${size-2}" height="${size-2}" rx="${size*.22}"/>`;
+ return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><g style="fill:${c}">${shape}</g><text x="${h}" y="${h+4}" text-anchor="middle" style="fill:#fff;font:700 ${size*.33}px 'IBM Plex Mono'">${m}</text></svg>`}
+
+let S={stories:[],events:[],evals:[],signals:[]};
+const T0=Date.now();
+function iso(minsAgo){return new Date(T0-minsAgo*60000).toISOString()}
+
+/* ---------- demo data (sample only) ---------- */
+function demo(){
+ const st=(id,repo,title,status,stage,owner,att=0)=>({id,repo,title,status,stage,owner,attempts:att,priority:"P2",doc:{}});
+ S.stories=[st("inferatlas-add-qwen4-32b","sai337/InferAtlas","Add Qwen4 32B to the catalog","in-progress","evaluation","judge"),
+  st("webvoy-pin-playwright","sai337/webvoy","Bump Playwright and re-run soak","backlog",null,null),
+  st("promptvet-bot-commits","sai337/promptvet","Nightly results as sai337, not a bot","backlog",null,null),
+  st("inferatlas-vllm-014","sai337/InferAtlas","vLLM v0.14 flags in sizing presets","done","done","done"),
+  st("evalquest-mcp-pack","sai337/evalquest","MCP data-agent pack v2","needs-human","construction","human",3),
+  st("inference-lab-monthly","sai337/inference-lab","Monthly compatibility check","done","done","done")];
+ const e=(m,type,sid,repo,f,t,stage,msg)=>({ts:iso(m),type,story_id:sid,repo,from_agent:f,to_agent:t,stage,message:msg});
+ S.events=[e(300,"handoff","inferatlas-vllm-014","sai337/InferAtlas","dispatch","planner","inception","engine release signal"),
+  e(290,"handoff","inferatlas-vllm-014","sai337/InferAtlas","planner","builder","construction","3 acceptance checks, eval spec written"),
+  e(250,"handoff","inferatlas-vllm-014","sai337/InferAtlas","builder","judge","evaluation","PR #12 green"),
+  e(240,"handoff","inferatlas-vllm-014","sai337/InferAtlas","judge","release","release","9.2/10"),
+  e(230,"handoff","inferatlas-vllm-014","sai337/InferAtlas","release","keeper","operate","catalog 2026.11.28.1 published"),
+  e(225,"handoff","inferatlas-vllm-014","sai337/InferAtlas","keeper","coach","learn","smoke ok"),
+  e(220,"handoff","inferatlas-vllm-014","sai337/InferAtlas","coach","done","done","retro: presets need a source link"),
+  e(120,"rework","evalquest-mcp-pack","sai337/evalquest","judge","builder","construction","attempt 3: grader disagreement 0.61"),
+  e(110,"escalate","evalquest-mcp-pack","sai337/evalquest","judge","human","construction","3 attempts below gate"),
+  e(60,"handoff","inferatlas-add-qwen4-32b","sai337/InferAtlas","dispatch","planner","inception","new-model signal"),
+  e(52,"handoff","inferatlas-add-qwen4-32b","sai337/InferAtlas","planner","builder","construction","eval spec: schema, memory math, source link"),
+  e(30,"progress","inferatlas-add-qwen4-32b","sai337/InferAtlas","builder","builder","construction","catalog entry + test"),
+  e(8,"handoff","inferatlas-add-qwen4-32b","sai337/InferAtlas","builder","judge","evaluation","PR #15 green, scope ok"),
+  e(2,"heartbeat",null,"sai337/agency","watchers","scout",null,"pass done: 41 matches, 2 new signals")];
+ S.evals=[{ts:iso(240),story_id:"inferatlas-vllm-014",attempt:1,score:9.2,decision:"pass",agent:"judge"},
+  {ts:iso(115),story_id:"evalquest-mcp-pack",attempt:3,score:6.1,decision:"fail",agent:"judge"},
+  {ts:iso(160),story_id:"evalquest-mcp-pack",attempt:2,score:6.8,decision:"fail",agent:"judge"},
+  {ts:iso(400),story_id:"inference-lab-monthly",attempt:1,score:8.6,decision:"pass",agent:"judge"}];
+ S.signals=[{ts:iso(2),source:"huggingface",kind:"new-model",title:"New model: Qwen/Qwen4-32B-Instruct",url:"#"},
+  {ts:iso(14),source:"github:vllm-project/vllm",kind:"engine-release",title:"vllm-project/vllm released v0.14.1",url:"#"},
+  {ts:iso(41),source:"feed:aws",kind:"cloud-infra",title:"[aws] New GPU instances now available in more regions",url:"#"},
+  {ts:iso(95),source:"feed:gcp",kind:"cloud-infra",title:"[gcp] TPU inference capacity update",url:"#"}];
+ let step=0;const path=["judge","release","keeper","coach","done"],stg=["release","operate","learn","done"];
+ setInterval(()=>{const s=S.stories[0];if(step>=4){Object.assign(s,{status:"in-progress",stage:"evaluation",owner:"judge"});step=0;return render()}
+  const f=path[step],t=path[step+1];
+  if(f=="judge")S.evals.unshift({ts:new Date().toISOString(),story_id:s.id,attempt:1,score:8.9,decision:"pass",agent:"judge"});
+  Object.assign(s,{stage:stg[step],owner:t,status:t=="done"?"done":"in-progress"});
+  S.events.push({ts:new Date().toISOString(),type:"handoff",story_id:s.id,repo:s.repo,from_agent:f,to_agent:t,stage:stg[step],message:f=="judge"?"8.9/10, all must-pass green":"stage complete"});
+  step++;render(f)},5000);
+}
+
+/* ---------- render ---------- */
+function agentState(id){
+ const owns=S.stories.find(s=>s.owner==id&&s.status=="in-progress");
+ const evs=S.events.filter(e=>e.from_agent==id||e.to_agent==id);const last=evs[evs.length-1];
+ const recent=last&&(Date.now()-new Date(last.ts))<90*60000;
+ const st=owns?(recent?"working":"waiting"):"idle";
+ const mine=S.evals.filter(v=>id=="judge"||S.events.some(e=>e.story_id==v.story_id&&e.from_agent==id));
+ const first=mine.filter(v=>v.attempt==1),fp=first.length?Math.round(100*first.filter(v=>v.decision=="pass").length/first.length):null;
+ return {st,owns,last,fp};
+}
+function render(flashId){
+ const human=S.stories.filter(s=>s.status=="needs-human").length;
+ $("agents").innerHTML=AG.map(([id,title])=>{const a=agentState(id);
+  return `<div class="card ag ${flashId==id?'flash':''}" id="ag-${id}"><div class="top">${badge(id)}<div style="flex:1"><h3>${title}</h3><div class="role">${esc(ROLE[id])}</div></div><span class="chip ${a.st}">${a.st}</span></div>
+  <div class="now">${a.owns?`<b>${esc(a.owns.title)}</b><br><span class="role">${esc(a.owns.repo)} · ${esc(a.owns.stage)}</span>`:a.last?esc(a.last.message):"No work yet"}</div>
+  <div class="meta"><span>${a.last?ago(a.last.ts)+" ago":"no events"}</span><span>${a.fp==null?"first-pass n/a":"first-pass "+a.fp+"%"}</span></div></div>`}).join("")
+  +(human?`<div class="card ag"><div class="top"><div style="flex:1"><h3>You</h3><div class="role">Escalations waiting</div></div><span class="chip human">${human} waiting</span></div><div class="now">${S.stories.filter(s=>s.status=="needs-human").map(s=>esc(s.title)).join("<br>")}</div></div>`:"");
+ if(flashId)setTimeout(()=>{const el=$("ag-"+flashId);el&&el.classList.remove("flash")},1200);
+ $("board").innerHTML=STAGES.map(k=>{const items=S.stories.filter(s=>(s.status=="backlog"&&k=="backlog")||(s.status=="done"&&k=="done")||(s.status=="needs-human"&&k=="needs-human")||(s.status=="in-progress"&&s.stage==k));
+  return `<div class="col"><h3><span>${k}</span><span>${items.length}</span></h3>${items.map(s=>`<div class="st" style="--c:${color[s.owner]||'var(--line)'}"><b>${esc(s.title)}</b><span class="r">${esc(s.repo.split('/')[1])}${s.attempts?` · try ${s.attempts+1}`:''}</span></div>`).join("")}</div>`}).join("");
+ $("evals").innerHTML=S.evals.slice(0,30).map(v=>{const p=Math.max(0,Math.min(100,v.score*10)),c=v.decision=="pass"?"var(--good)":"var(--bad)";
+  return `<tr><td>${esc(v.story_id)}</td><td class="n">${esc(v.attempt)}</td><td class="n">${Number(v.score).toFixed(1)}<div class="meter"><i style="width:${p}%;background:${c}"></i></div></td><td><span class="chip ${v.decision=='pass'?'working':'human'}">${esc(v.decision)}</span></td></tr>`}).join("")||`<tr><td colspan="4">No evals yet.</td></tr>`;
+ $("signals").innerHTML=S.signals.slice(0,40).map(s=>`<div class="sig"><span class="src">${esc(s.source.replace('github:','gh:').slice(0,22))}</span><span style="flex:1">${s.url&&s.url!="#"?`<a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a>`:esc(s.title)}</span><span class="role">${ago(s.ts)}</span></div>`).join("")||"No signals yet.";
+ drawRelay();
+}
+const ROLE={dispatch:"Picks the next story, records handoffs",scout:"Turns signals into stories",planner:"Acceptance criteria and evals first",builder:"Builds on agent/builder/<story>",judge:"Scores 0 to 10, never sees build reasoning",release:"Merges gated PRs, tags, publishes",keeper:"Deps, CI health, data channel, smoke",scribe:"Changelog, docs, drafts",coach:"Lessons into playbooks after a failed gate"};
+const svg=document.getElementById("rsvg");
+function drawRelay(){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const small=W<520,L=small?34:118,R=14,top=8,lanes=[...AG.map(a=>a[0]),"human"],lh=(H-top-20)/lanes.length;
+ const ev=S.events.slice(-(small?14:28)),n=Math.max(ev.length,2),x=i=>L+(W-L-R)*(i+.5)/n,y=a=>top+lh*(Math.max(0,lanes.indexOf(a))+.5);
+ let g=lanes.map((a,i)=>`<line x1="${L}" x2="${W-R}" y1="${y(a)}" y2="${y(a)}" style="stroke:var(--line)"/>`+(small?`<g transform="translate(4 ${y(a)-12})">${a=="human"?`<text y="16" style="fill:var(--bad);font-weight:700">YOU</text>`:badge(a,24)}</g>`:`<text x="${L-8}" y="${y(a)+4}" text-anchor="end" style="fill:${a=='human'?'var(--bad)':'var(--muted)'}">${a=="human"?"You":AG.find(z=>z[0]==a)[1]}</text>`)).join("");
+ ev.forEach((e,i)=>{const X=x(i),f=e.from_agent=="watchers"?"scout":e.from_agent,t=e.to_agent=="done"?f:e.to_agent,c=e.type=="rework"||e.type=="escalate"?"var(--bad)":e.type=="heartbeat"?"var(--muted)":color[f]||"var(--accent)";
+  const tip=esc(`${ago(e.ts)} ago · ${e.type} · ${e.from_agent} to ${e.to_agent}${e.story_id?" · "+e.story_id:""} · ${e.message||""}`);
+  if(e.to_agent=="done"){g+=`<g data-tip="${tip}" style="cursor:pointer"><circle cx="${X}" cy="${y(f)}" r="7" style="fill:var(--good)"/><path d="M${X-3} ${y(f)}l2 2.5l4-5" style="stroke:#fff;stroke-width:2;fill:none"/></g>`}
+  else if(e.type=="handoff"||e.type=="rework"||e.type=="escalate"){g+=`<g data-tip="${tip}" style="cursor:pointer"><line x1="${X}" x2="${X}" y1="${y(f)}" y2="${y(t)}" style="stroke:${c};stroke-width:2.5" marker-end="url(#ah)"/><circle cx="${X}" cy="${y(f)}" r="5" style="fill:${c}"/><rect x="${X-9}" y="${Math.min(y(f),y(t))}" width="18" height="${Math.abs(y(t)-y(f))+1}" style="fill:transparent"/></g>`}
+  else g+=`<circle data-tip="${tip}" cx="${X}" cy="${y(f)}" r="5" style="fill:${c};cursor:pointer"/>`});
+ const cur=S.stories.find(s=>s.status=="in-progress");
+ if(cur&&lanes.includes(cur.owner))g+=`<circle class="baton" cx="${W-R-6}" cy="${y(cur.owner)}" r="8" style="fill:none;stroke:${color[cur.owner]};stroke-width:3"/>`;
+ svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:context-stroke"/></marker></defs>`+g;
+}
+svg.addEventListener("click",ev=>{const t=ev.target.closest("[data-tip]");if(t)$("rinfo").innerHTML=t.dataset.tip});
+const ro=new ResizeObserver(drawRelay);ro.observe(svg);
+function $(id){return document.getElementById(id)}
+
+/* ---------- live mode ---------- */
+async function live(){
+ const C=window.AGENCY||{};
+ if(!C.url||!C.anonKey||!window.supabase){demo();return render()}
+ const sb=window.supabase.createClient(C.url,C.anonKey);
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){$("signin").hidden=false;$("signin").onclick=()=>sb.auth.signInWithOAuth({provider:"github",options:{redirectTo:location.href}});demo();return render()}
+ const load=async()=>{const [st,ev,va,sg]=await Promise.all([sb.from("stories").select("*"),sb.from("events").select("*").order("ts",{ascending:false}).limit(200),sb.from("evals").select("*").order("ts",{ascending:false}).limit(100),sb.from("signals").select("*").order("ts",{ascending:false}).limit(60)]);
+  if(st.error){$("note").textContent="Signed in, but reads are blocked. Only the GitHub user sai337 can read this data.";return}
+  S={stories:st.data.map(r=>({...r.doc,status:r.status,stage:r.stage,owner:r.owner})),events:ev.data.reverse(),evals:va.data,signals:sg.data};
+  const paused=S.events.some(e=>e.type=="paused"&&(Date.now()-new Date(e.ts))<3600e3);
+  $("mode").className="mode "+(paused?"paused":"live");$("mode").innerHTML=`<i></i>${paused?"PAUSED":"LIVE"}`;$("note").hidden=true;render()};
+ await load();
+ sb.channel("floor").on("postgres_changes",{event:"*",schema:"public"},p=>{
+  if(p.table=="events"&&p.new){S.events.push(p.new);render(p.new.to_agent)}else load()}).subscribe();
+ setInterval(render,30000);
+}
+live();
+}
+</script>
+</body>
+</html>

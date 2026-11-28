@@ -1,0 +1,4 @@
+<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Release notes</title>
+<entry><id>g1</id><title>TPU v7 inference capacity in new regions</title><link href="https://example.com/g1"/><summary>Compute</summary></entry>
+<entry><id>g2</id><title>Console UI refresh</title><link href="https://example.com/g2"/><summary>UI</summary></entry>
+</feed>

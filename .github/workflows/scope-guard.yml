@@ -1,0 +1,27 @@
+# Reusable guard every portfolio repo calls on pull requests.
+# Branch convention: agent/<role>/<story-id>. The role decides the allowed paths in agency.yaml.
+# Human branches (not agent/*) only get the commit-identity check.
+name: scope-guard
+on:
+  workflow_call:
+permissions: {contents: read}
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {fetch-depth: 0}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {repository: sai337/agency, path: .agency-src}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: {python-version: "3.12"}
+      - run: pip install -e .agency-src
+      - name: Commit identity
+        run: agency commit-check --base origin/${{ github.base_ref }}
+      - name: Agent scope
+        if: startsWith(github.head_ref, 'agent/')
+        run: |
+          ROLE=$(echo "${{ github.head_ref }}" | cut -d/ -f2)
+          FILES=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          agency scope-check --agent "$ROLE" --files $FILES

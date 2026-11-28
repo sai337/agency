@@ -1,0 +1,4 @@
+<?xml version="1.0"?><rss version="2.0"><channel><title>What's New</title>
+<item><guid>a1</guid><title>New EC2 instances with NVIDIA B300 GPUs now available</title><link>https://example.com/a1</link><description>Accelerated computing</description></item>
+<item><guid>a2</guid><title>Amazon S3 adds a new storage class</title><link>https://example.com/a2</link><description>Storage news</description></item>
+</channel></rss>

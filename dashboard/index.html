@@ -198,14 +198,14 @@ async function live(){
  const sb=window.supabase.createClient(C.url,C.anonKey);
  const {data:{session}}=await sb.auth.getSession();
  if(!session){$("signin").hidden=false;$("signin").onclick=()=>sb.auth.signInWithOAuth({provider:"github",options:{redirectTo:location.href}});demo();return render()}
- const load=async()=>{const [st,ev,va,sg]=await Promise.all([sb.from("stories").select("*"),sb.from("events").select("*").order("ts",{ascending:false}).limit(200),sb.from("evals").select("*").order("ts",{ascending:false}).limit(100),sb.from("signals").select("*").order("ts",{ascending:false}).limit(60)]);
+ const load=async()=>{const [st,ev,va,sg]=await Promise.all([sb.from("agency_stories").select("*"),sb.from("agency_events").select("*").order("ts",{ascending:false}).limit(200),sb.from("agency_evals").select("*").order("ts",{ascending:false}).limit(100),sb.from("agency_signals").select("*").order("ts",{ascending:false}).limit(60)]);
   if(st.error){$("note").textContent="Signed in, but reads are blocked. Only the GitHub user sai337 can read this data.";return}
   S={stories:st.data.map(r=>({...r.doc,status:r.status,stage:r.stage,owner:r.owner})),events:ev.data.reverse(),evals:va.data,signals:sg.data};
   const paused=S.events.some(e=>e.type=="paused"&&(Date.now()-new Date(e.ts))<3600e3);
   $("mode").className="mode "+(paused?"paused":"live");$("mode").innerHTML=`<i></i>${paused?"PAUSED":"LIVE"}`;$("note").hidden=true;render()};
  await load();
  sb.channel("floor").on("postgres_changes",{event:"*",schema:"public"},p=>{
-  if(p.table=="events"&&p.new){S.events.push(p.new);render(p.new.to_agent)}else load()}).subscribe();
+  if(p.table=="agency_events"&&p.new){S.events.push(p.new);render(p.new.to_agent)}else load()}).subscribe();
  setInterval(render,30000);
 }
 live();

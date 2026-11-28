@@ -56,6 +56,8 @@ class SupabaseStore:
         self.url = (url or os.environ["SUPABASE_URL"]).rstrip("/") + "/rest/v1"
         self.key = key or os.environ["SUPABASE_SERVICE_KEY"]
 
+    P = "agency_"  # tables are prefixed so the store can share a Supabase project
+
     def _req(self, method, path, body=None, prefer=None):
         req = urllib.request.Request(self.url + path, method=method,
                                      data=json.dumps(body).encode() if body is not None else None)
@@ -69,23 +71,23 @@ class SupabaseStore:
             return json.loads(raw) if raw else None
 
     def stories(self):
-        return [r["doc"] for r in self._req("GET", "/stories?select=doc")]
+        return [r["doc"] for r in self._req("GET", f"/{self.P}stories?select=doc")]
 
     def upsert_story(self, story):
-        self._req("POST", "/stories", {"id": story["id"], "repo": story["repo"], "status": story["status"],
+        self._req("POST", f"/{self.P}stories", {"id": story["id"], "repo": story["repo"], "status": story["status"],
                                        "stage": story["stage"], "owner": story["owner"], "doc": story},
                   prefer="resolution=merge-duplicates")
 
     def add(self, table, row):
         if table == "signals":  # unique key: duplicates are dropped server-side, only new rows come back
-            got = self._req("POST", "/signals?on_conflict=key", row,
+            got = self._req("POST", f"/{self.P}signals?on_conflict=key", row,
                             prefer="resolution=ignore-duplicates,return=representation")
             return len(got or [])
-        self._req("POST", f"/{table}", row)
+        self._req("POST", f"/{self.P}{table}", row)
         return 1
 
     def rows(self, table):
-        return self._req("GET", f"/{table}?select=*&order=ts.desc&limit=200")
+        return self._req("GET", f"/{self.P}{table}?select=*&order=ts.desc&limit=200")
 
     def seen(self, key):
         return False  # dedupe happens in add() via the unique key

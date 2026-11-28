@@ -1,8 +1,8 @@
--- Agency store: stories, events (handoffs + heartbeats), evals, signals, lessons.
+-- Agency store (tables prefixed agency_ so they can share a project with other apps): stories, events (handoffs + heartbeats), evals, signals, lessons.
 -- Writes: service role only (watchers in Actions, Claude shifts through the Supabase connector).
 -- Reads: only the signed-in GitHub user sai337 (the live dashboard). Nothing is public.
 
-create table if not exists stories (
+create table if not exists agency_stories (
   id text primary key,
   repo text not null,
   status text not null,
@@ -12,7 +12,7 @@ create table if not exists stories (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists events (
+create table if not exists agency_events (
   id bigserial primary key,
   ts timestamptz not null default now(),
   type text not null,              -- story-created | handoff | progress | rework | escalate | heartbeat | release | lesson
@@ -24,9 +24,9 @@ create table if not exists events (
   message text,
   data jsonb default '{}'::jsonb
 );
-create index if not exists events_ts on events (ts desc);
+create index if not exists agency_events_ts on agency_events (ts desc);
 
-create table if not exists evals (
+create table if not exists agency_evals (
   id bigserial primary key,
   ts timestamptz not null default now(),
   story_id text not null,
@@ -40,7 +40,7 @@ create table if not exists evals (
   weakest jsonb default '[]'::jsonb
 );
 
-create table if not exists signals (
+create table if not exists agency_signals (
   key text primary key,            -- sha256(source|item) prefix: the 5-minute watchers never duplicate
   ts timestamptz not null default now(),
   source text not null,
@@ -52,7 +52,7 @@ create table if not exists signals (
   status text not null default 'new'   -- new | triaged | story | ignored
 );
 
-create table if not exists lessons (
+create table if not exists agency_lessons (
   id bigserial primary key,
   ts timestamptz not null default now(),
   agent text not null,
@@ -64,7 +64,7 @@ create table if not exists lessons (
 do $$
 declare t text;
 begin
-  foreach t in array array['stories','events','evals','signals','lessons'] loop
+  foreach t in array array['agency_stories','agency_events','agency_evals','agency_signals','agency_lessons'] loop
     execute format('alter table %I enable row level security', t);
     execute format('drop policy if exists owner_read on %I', t);
     execute format($p$create policy owner_read on %I for select to authenticated
@@ -76,6 +76,6 @@ end $$;
 do $$
 begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
-    begin alter publication supabase_realtime add table events, stories, evals, signals; exception when duplicate_object then null; end;
+    begin alter publication supabase_realtime add table agency_events, agency_stories, agency_evals, agency_signals; exception when duplicate_object then null; end;
   end if;
 end $$;

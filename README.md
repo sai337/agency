@@ -13,7 +13,7 @@ Nine agents, each with one job and a hard scope. Work moves through an AI lifecy
 | Watchers | New models (Hugging Face), engine releases (vLLM, SGLang, TensorRT-LLM, Dynamo, llm-d, KServe, LMCache), cloud GPU news (AWS, GCP, Azure feeds) turned into deduplicated signals. No LLM, no repo writes. | GitHub Actions | every 5 min |
 | Shift | Scout triages signals, Dispatcher picks one story (WIP 1), then Planner, Builder, Judge, Release, Keeper, Scribe and Coach each run as separate subagents with their own scope. | Claude scheduled task ([prompts/shift.md](prompts/shift.md)) | hourly |
 | Store | stories, events (handoffs), evals, signals, lessons. RLS: reads only for GitHub user sai337. | Supabase | live |
-| Floor | Live dashboard: agents, relay of handoffs, AILC board, eval gate, signals. | Vercel ([dashboard/](dashboard)) | realtime |
+| Floor | Live dashboard: agents, relay of handoffs, AILC board, eval gate, signals. Sign in as sai337. | Vercel: [agency-floor](https://agency-floor-sai-s-projects337.vercel.app) | realtime |
 | Guards | `scope-guard` (reusable workflow every portfolio repo calls) fails a PR that leaves the agent's paths or has a non-sai337 commit or an AI trailer. | GitHub Actions | every PR |
 
 ## The agents

@@ -46,7 +46,7 @@ agents:
     title: Builder
     does: "Construction: implements one story on branch agent/<story-id> and opens a PR."
     can: [read_all, write_branch, open_pr, write_events]
-    paths: ["src/**", "agency/**", "app/**", "api/**", "tests/**", "data/**", "docs/**", "README.md", "pyproject.toml", "Cargo.toml", "crates/**", "package.json"]
+    paths: ["src/**", "agency/**", "app/**", "api/**", "tests/**", "data/**", "docs/**", "README.md", "CHANGELOG.md", "pyproject.toml", "Cargo.toml", "crates/**", "package.json"]
     cannot: [push_main, edit_workflows, edit_secrets, merge, release, edit_evals_of_own_story]
   judge:
     title: Judge

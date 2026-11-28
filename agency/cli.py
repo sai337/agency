@@ -68,6 +68,9 @@ def main(argv=None) -> int:
         return 1 if bad else 0
 
     store = open_store()
+    if a.cmd == "watch":
+        print(json.dumps(watchers.run_all(cfg, store)))
+        return 0
     stories = store.stories()
     by_id = {s["id"]: s for s in stories}
     if a.cmd == "status":
@@ -112,15 +115,13 @@ def main(argv=None) -> int:
                                                   f"{result['failed_must_pass']}; weakest {result['weakest']}")
             store.upsert_story(s); _event(store, ev)
             return 2
-    elif a.cmd == "watch":
-        print(json.dumps(watchers.run_all(cfg, store)))
     return 0
 
 
 def run() -> int:
     try:
         return main()
-    except (ValueError, PermissionError, KeyError) as e:
+    except (ValueError, PermissionError, KeyError, RuntimeError) as e:
         print(f"blocked: {e}", file=sys.stderr)
         return 3
 

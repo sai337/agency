@@ -181,3 +181,23 @@ def test_run_all_dedupes_and_reports_errors(cfg, tmp_path):
     assert first["errors"] == 1 and first["new"] > 0
     assert second["new"] == 0, "a second pass must not create duplicate signals"
     assert store.rows("events")[-1]["type"] == "heartbeat"
+
+
+def test_supabase_headers_for_new_and_legacy_keys(monkeypatch):
+    from agency import store as st
+    seen = {}
+
+    class R:
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+        def read(self): return b"[]"
+
+    def fake_urlopen(req, timeout=20):
+        seen.update({k.lower(): v for k, v in req.header_items()})
+        return R()
+    monkeypatch.setattr(st.urllib.request, "urlopen", fake_urlopen)
+    st.SupabaseStore("https://x.supabase.co", ' "sb_secret_abc" \n').stories()
+    assert seen["apikey"] == "sb_secret_abc" and "authorization" not in seen
+    seen.clear()
+    st.SupabaseStore("https://x.supabase.co", "eyJhbGciOi.legacy.jwt").stories()
+    assert seen["authorization"] == "Bearer eyJhbGciOi.legacy.jwt"

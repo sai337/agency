@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -54,7 +55,7 @@ class SupabaseStore:
 
     def __init__(self, url: str | None = None, key: str | None = None):
         self.url = (url or os.environ["SUPABASE_URL"]).rstrip("/") + "/rest/v1"
-        self.key = key or os.environ["SUPABASE_SERVICE_KEY"]
+        self.key = (key or os.environ["SUPABASE_SERVICE_KEY"]).strip().strip('"').strip("'")
 
     P = "agency_"  # tables are prefixed so the store can share a Supabase project
 
@@ -62,13 +63,18 @@ class SupabaseStore:
         req = urllib.request.Request(self.url + path, method=method,
                                      data=json.dumps(body).encode() if body is not None else None)
         req.add_header("apikey", self.key)
-        req.add_header("Authorization", f"Bearer {self.key}")
+        if not self.key.startswith("sb_"):  # legacy JWT keys also go as Bearer; new sb_secret_ keys must not
+            req.add_header("Authorization", f"Bearer {self.key}")
         req.add_header("Content-Type", "application/json")
         if prefer:
             req.add_header("Prefer", prefer)
-        with urllib.request.urlopen(req, timeout=20) as r:
-            raw = r.read()
-            return json.loads(raw) if raw else None
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                raw = r.read()
+                return json.loads(raw) if raw else None
+        except urllib.error.HTTPError as e:
+            hint = " (check SUPABASE_SERVICE_KEY: use the service_role or sb_secret_ key, not the anon/publishable key)" if e.code in (401, 403) else ""
+            raise RuntimeError(f"Supabase {method} {path.split('?')[0]} -> HTTP {e.code}{hint}") from None
 
     def stories(self):
         return [r["doc"] for r in self._req("GET", f"/{self.P}stories?select=doc")]
